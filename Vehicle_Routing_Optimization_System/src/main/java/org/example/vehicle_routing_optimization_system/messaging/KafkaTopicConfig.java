@@ -11,7 +11,7 @@ public class KafkaTopicConfig {
     public static final String REQUEST_TOPIC = "optimization-requests";
     public static final String ACK_TOPIC = "optimization-acknowledgments";
     public static final String RESULT_TOPIC = "optimization-results";
-    public static final String DLT_TOPIC = "optimization-requests.DLT";
+    public static final String DLT_TOPIC = "vros.DLT";
 
     @Bean
     public NewTopic requestTopic() {

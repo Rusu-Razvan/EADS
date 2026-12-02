@@ -1,6 +1,7 @@
 package org.example.optimizationworker.messaging;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.example.optimizationworker.config.KafkaTopicConfig;
 import org.example.optimizationworker.service.VrpSolver;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
@@ -51,7 +52,7 @@ public class OptimizationConsumer {
     }
 
     @KafkaListener(
-            topics = "optimization-requests.DLT",
+            topics = KafkaTopicConfig.DLT_TOPIC,
             groupId = "optimization-worker-dlt-group"
     )
     public void consumeDeadLetter(String message) throws Exception {

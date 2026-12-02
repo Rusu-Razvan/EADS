@@ -20,7 +20,7 @@ public class KafkaConsumerConfig {
                         kafkaTemplate,
                         (record, exception) ->
                                 new TopicPartition(
-                                        record.topic() + ".DLT",
+                                        KafkaTopicConfig.DLT_TOPIC,
                                         record.partition()
                                 )
                 );
