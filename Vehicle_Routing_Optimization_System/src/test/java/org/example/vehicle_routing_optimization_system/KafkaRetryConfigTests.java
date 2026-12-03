@@ -1,6 +1,6 @@
 package org.example.vehicle_routing_optimization_system;
 
-import org.example.vehicle_routing_optimization_system.config.KafkaConsumerConfig;
+import org.example.vehicle_routing_optimization_system.routeplanning.internal.messaging.KafkaConsumerConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.listener.DefaultErrorHandler;
