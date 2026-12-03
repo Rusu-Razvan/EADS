@@ -1,4 +1,4 @@
-package org.example.vehicle_routing_optimization_system.routeplanning.web.dto;
+package org.example.vehicle_routing_optimization_system.routeplanning.internal.web.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import java.util.Set;

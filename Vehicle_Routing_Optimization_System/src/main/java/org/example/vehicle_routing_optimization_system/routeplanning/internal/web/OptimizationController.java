@@ -1,4 +1,4 @@
-package org.example.vehicle_routing_optimization_system.routeplanning.web;
+package org.example.vehicle_routing_optimization_system.routeplanning.internal.web;
 
 import org.example.vehicle_routing_optimization_system.routeplanning.internal.domain.model.OptimizationJob;
 import org.example.vehicle_routing_optimization_system.routeplanning.internal.application.OptimizationService;

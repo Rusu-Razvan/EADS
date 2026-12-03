@@ -90,11 +90,6 @@ public class DeliveryService implements DeliveryManagement {
     }
 
     @Override
-    public Optional<Long> findCustomerIdByDeliveryId(Long deliveryId) {
-        return deliveryRepository.findById(deliveryId).map(Delivery::getCustomerId);
-    }
-
-    @Override
     public List<DeliveryPlanningData> getDeliveryPlanningData(Collection<Long> deliveryIds) {
         return deliveryRepository.findAllById(deliveryIds).stream()
                 .map(delivery -> new DeliveryPlanningData(

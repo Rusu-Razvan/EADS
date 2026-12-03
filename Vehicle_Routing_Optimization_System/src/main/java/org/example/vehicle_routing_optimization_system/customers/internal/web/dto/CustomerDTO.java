@@ -1,4 +1,4 @@
-package org.example.vehicle_routing_optimization_system.customers.web.dto;
+package org.example.vehicle_routing_optimization_system.customers.internal.web.dto;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;

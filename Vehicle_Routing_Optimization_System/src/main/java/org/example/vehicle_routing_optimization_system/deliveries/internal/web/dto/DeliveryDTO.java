@@ -1,4 +1,4 @@
-package org.example.vehicle_routing_optimization_system.deliveries.web.dto;
+package org.example.vehicle_routing_optimization_system.deliveries.internal.web.dto;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;

@@ -1,7 +1,7 @@
-package org.example.vehicle_routing_optimization_system.routeplanning.web;
+package org.example.vehicle_routing_optimization_system.routeplanning.internal.web;
 
 import jakarta.validation.Valid;
-import org.example.vehicle_routing_optimization_system.routeplanning.web.dto.ScenarioDTO;
+import org.example.vehicle_routing_optimization_system.routeplanning.internal.web.dto.ScenarioDTO;
 import org.example.vehicle_routing_optimization_system.routeplanning.internal.domain.model.Scenario;
 import org.example.vehicle_routing_optimization_system.routeplanning.internal.application.ScenarioService;
 import org.springframework.http.HttpStatus;

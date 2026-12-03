@@ -2,7 +2,7 @@ package org.example.vehicle_routing_optimization_system;
 
 import org.example.vehicle_routing_optimization_system.customers.api.CustomerManagement;
 import org.example.vehicle_routing_optimization_system.customers.internal.application.CustomerService;
-import org.example.vehicle_routing_optimization_system.customers.web.dto.CustomerDTO;
+import org.example.vehicle_routing_optimization_system.customers.internal.web.dto.CustomerDTO;
 import org.example.vehicle_routing_optimization_system.fleet.internal.infrastructure.persistence.DriverRepository;
 import org.example.vehicle_routing_optimization_system.identity.internal.application.AuthService;
 import org.example.vehicle_routing_optimization_system.identity.internal.domain.model.User;
@@ -61,7 +61,7 @@ class VehicleRoutingOptimizationSystemApplicationTests {
         Long customerProfileId = ((Number) customerResult.get("profileId")).longValue();
         assertNotNull(customerUser.getPersonId());
         assertTrue(customerManagement.isOwnedByPerson(customerProfileId, customerUser.getPersonId()));
-        CustomerDTO customer = customerService.getCustomerDtoById(customerProfileId);
+        CustomerDTO customer = customerService.getCustomerDTOById(customerProfileId);
         assertEquals("Customer Person", customer.getName());
         assertEquals(customerEmail, customer.getEmail());
 

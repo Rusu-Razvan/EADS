@@ -1,4 +1,4 @@
-package org.example.vehicle_routing_optimization_system.identity.web;
+package org.example.vehicle_routing_optimization_system.identity.internal.web;
 
 import org.example.vehicle_routing_optimization_system.identity.internal.infrastructure.security.JwtUtils;
 import org.example.vehicle_routing_optimization_system.identity.internal.application.AuthService;

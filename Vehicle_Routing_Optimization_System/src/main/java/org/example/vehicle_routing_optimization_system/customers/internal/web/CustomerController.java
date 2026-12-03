@@ -1,9 +1,9 @@
-package org.example.vehicle_routing_optimization_system.customers.web;
+package org.example.vehicle_routing_optimization_system.customers.internal.web;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.example.vehicle_routing_optimization_system.customers.web.dto.CustomerDTO;
+import org.example.vehicle_routing_optimization_system.customers.internal.web.dto.CustomerDTO;
 import org.example.vehicle_routing_optimization_system.customers.internal.application.CustomerService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;

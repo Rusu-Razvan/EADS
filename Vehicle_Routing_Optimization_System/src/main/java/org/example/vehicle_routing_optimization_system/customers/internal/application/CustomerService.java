@@ -5,10 +5,10 @@ import org.example.vehicle_routing_optimization_system.customers.api.CustomerMan
 import org.example.vehicle_routing_optimization_system.customers.api.CustomerProfile;
 import org.example.vehicle_routing_optimization_system.customers.internal.domain.model.Coordinates;
 import org.example.vehicle_routing_optimization_system.customers.internal.domain.model.Customer;
-import org.example.vehicle_routing_optimization_system.customers.web.dto.CustomerDTO;
+import org.example.vehicle_routing_optimization_system.customers.internal.web.dto.CustomerDTO;
 import org.example.vehicle_routing_optimization_system.exception.ResourceNotFoundException;
 import org.example.vehicle_routing_optimization_system.customers.internal.infrastructure.persistence.CustomerRepository;
-import org.example.vehicle_routing_optimization_system.customers.web.dto.CoordinatesDTO;
+import org.example.vehicle_routing_optimization_system.customers.internal.web.dto.CoordinatesDTO;
 import org.example.vehicle_routing_optimization_system.persons.api.PersonDto;
 import org.example.vehicle_routing_optimization_system.persons.api.PersonManagement;
 import org.springframework.stereotype.Service;
@@ -29,7 +29,7 @@ public class CustomerService implements CustomerManagement {
         this.personManagement = personManagement;
     }
 
-    public List<CustomerDTO> getAllCustomersDto() {
+    public List<CustomerDTO> getAllCustomersDTO() {
         return customerRepository.findAll().stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
@@ -50,18 +50,10 @@ public class CustomerService implements CustomerManagement {
         return new CustomerProfile(customer.getId(), person.id());
     }
 
-    public CustomerDTO getCustomerDtoById(Long id) {
+    public CustomerDTO getCustomerDTOById(Long id) {
         Customer customer = customerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Clientul cu ID-ul " + id + " nu a fost găsit."));
         return convertToDTO(customer);
-    }
-
-    public CustomerDTO getCustomerDTOById(Long id) {
-        return getCustomerDtoById(id);
-    }
-
-    public List<CustomerDTO> getAllCustomersDTO() {
-        return getAllCustomersDto();
     }
 
     @Transactional

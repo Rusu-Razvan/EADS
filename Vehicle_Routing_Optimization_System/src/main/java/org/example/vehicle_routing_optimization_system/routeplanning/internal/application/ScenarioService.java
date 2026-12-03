@@ -2,7 +2,7 @@ package org.example.vehicle_routing_optimization_system.routeplanning.internal.a
 
 import org.example.vehicle_routing_optimization_system.exception.ResourceNotFoundException;
 import org.example.vehicle_routing_optimization_system.routeplanning.internal.domain.model.Scenario;
-import org.example.vehicle_routing_optimization_system.routeplanning.web.dto.ScenarioDTO;
+import org.example.vehicle_routing_optimization_system.routeplanning.internal.web.dto.ScenarioDTO;
 import org.example.vehicle_routing_optimization_system.fleet.api.FleetManagement;
 import org.example.vehicle_routing_optimization_system.deliveries.api.DeliveryManagement;
 import org.example.vehicle_routing_optimization_system.routeplanning.internal.infrastructure.persistence.ScenarioRepository;

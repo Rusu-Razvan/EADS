@@ -1,7 +1,7 @@
-package org.example.vehicle_routing_optimization_system.deliveries.web;
+package org.example.vehicle_routing_optimization_system.deliveries.internal.web;
 
 import jakarta.validation.Valid;
-import org.example.vehicle_routing_optimization_system.deliveries.web.dto.DeliveryDTO;
+import org.example.vehicle_routing_optimization_system.deliveries.internal.web.dto.DeliveryDTO;
 import org.example.vehicle_routing_optimization_system.deliveries.internal.domain.model.Delivery;
 import org.example.vehicle_routing_optimization_system.deliveries.internal.application.DeliveryService;
 import org.springframework.http.HttpStatus;
