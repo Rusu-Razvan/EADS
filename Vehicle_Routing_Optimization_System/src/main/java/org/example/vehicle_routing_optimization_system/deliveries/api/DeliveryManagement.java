@@ -5,6 +5,8 @@ import java.util.Collection;
 import java.util.List;
 
 public interface DeliveryManagement {
+    Long createDelivery(CreateDeliveryCommand command);
+
     Optional<Long> findCustomerIdByDeliveryId(Long deliveryId);
 
     List<DeliveryPlanningData> getDeliveryPlanningData(Collection<Long> deliveryIds);

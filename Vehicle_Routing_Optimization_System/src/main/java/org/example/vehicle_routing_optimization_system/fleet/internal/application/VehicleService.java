@@ -1,9 +1,12 @@
 package org.example.vehicle_routing_optimization_system.fleet.internal.application;
 
 import org.example.vehicle_routing_optimization_system.fleet.api.FleetManagement;
+import org.example.vehicle_routing_optimization_system.fleet.api.CreateDepotCommand;
+import org.example.vehicle_routing_optimization_system.fleet.api.CreateVehicleCommand;
 import org.example.vehicle_routing_optimization_system.fleet.api.VehiclePlanningData;
 import org.example.vehicle_routing_optimization_system.fleet.internal.domain.model.Vehicle;
 import org.example.vehicle_routing_optimization_system.fleet.internal.domain.model.Depot;
+import org.example.vehicle_routing_optimization_system.fleet.internal.domain.model.Coordinates;
 import org.example.vehicle_routing_optimization_system.fleet.internal.infrastructure.persistence.DepotRepository;
 import org.example.vehicle_routing_optimization_system.exception.ResourceNotFoundException;
 import org.example.vehicle_routing_optimization_system.fleet.internal.infrastructure.persistence.VehicleRepository;
@@ -50,6 +53,21 @@ public class VehicleService implements FleetManagement {
     public Depot getDepot(Long id) {
         return depotRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Depozitul cu ID-ul " + id + " nu a fost găsit."));
+    }
+
+    @Override
+    @Transactional
+    public Long createDepot(CreateDepotCommand command) {
+        Depot depot = new Depot(command.name(), new Coordinates(command.x(), command.y()));
+        return depotRepository.save(depot).getId();
+    }
+
+    @Override
+    @Transactional
+    public Long createVehicle(CreateVehicleCommand command) {
+        Depot depot = getDepot(command.depotId());
+        Vehicle vehicle = new Vehicle(command.name(), command.capacity(), depot);
+        return vehicleRepository.save(vehicle).getId();
     }
 
     @Override

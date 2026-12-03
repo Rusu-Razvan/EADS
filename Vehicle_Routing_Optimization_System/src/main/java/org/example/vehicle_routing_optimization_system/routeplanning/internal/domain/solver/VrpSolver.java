@@ -1,7 +1,7 @@
 package org.example.vehicle_routing_optimization_system.routeplanning.internal.domain.solver;
 
-import org.example.vehicle_routing_optimization_system.routeplanning.internal.infrastructure.messaging.OptimizationRequestEvent;
-import org.example.vehicle_routing_optimization_system.routeplanning.internal.infrastructure.messaging.OptimizationResultEvent;
+import org.example.vehicle_routing_optimization_system.routeplanning.internal.domain.model.OptimizationProblem;
+import org.example.vehicle_routing_optimization_system.routeplanning.internal.domain.model.OptimizationSolution;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -12,9 +12,7 @@ import java.util.Set;
 @Service
 public class VrpSolver {
 
-    public OptimizationResultEvent solve(
-            OptimizationRequestEvent request
-    ) {
+    public OptimizationSolution solve(OptimizationProblem request) {
 
         if (request.jobId() == null
                 || request.depot() == null
@@ -37,13 +35,12 @@ public class VrpSolver {
 
         Set<Long> visitedDeliveries = new HashSet<>();
 
-        List<OptimizationResultEvent.RouteData> routes =
+        List<OptimizationSolution.Route> routes =
                 new ArrayList<>();
 
         double totalDistance = 0;
 
-        for (OptimizationRequestEvent.VehicleData vehicle
-                : request.vehicles()) {
+        for (OptimizationProblem.Vehicle vehicle : request.vehicles()) {
 
             int currentX = request.depot().x();
             int currentY = request.depot().y();
@@ -55,11 +52,10 @@ public class VrpSolver {
             List<Long> routeDeliveries = new ArrayList<>();
 
             while (true) {
-                OptimizationRequestEvent.DeliveryData nearest = null;
+                OptimizationProblem.Delivery nearest = null;
                 double nearestDistance = Double.MAX_VALUE;
 
-                for (OptimizationRequestEvent.DeliveryData delivery
-                        : request.deliveries()) {
+                for (OptimizationProblem.Delivery delivery : request.deliveries()) {
 
                     if (visitedDeliveries.contains(delivery.id())) {
                         continue;
@@ -109,7 +105,7 @@ public class VrpSolver {
 
             if (!routeDeliveries.isEmpty()) {
                 routes.add(
-                        new OptimizationResultEvent.RouteData(
+                        new OptimizationSolution.Route(
                                 vehicle.id(),
                                 routeDeliveries,
                                 totalLoad,
@@ -124,10 +120,10 @@ public class VrpSolver {
         List<Long> unassignedDeliveries = request.deliveries()
                 .stream()
                 .filter(d -> !visitedDeliveries.contains(d.id()))
-                .map(OptimizationRequestEvent.DeliveryData::id)
+                .map(OptimizationProblem.Delivery::id)
                 .toList();
 
-        return new OptimizationResultEvent(
+        return new OptimizationSolution(
                 request.jobId(),
                 "COMPLETED",
                 routes,

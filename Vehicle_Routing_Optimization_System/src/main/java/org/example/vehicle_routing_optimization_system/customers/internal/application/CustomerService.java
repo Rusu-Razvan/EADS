@@ -35,6 +35,7 @@ public class CustomerService implements CustomerManagement {
                 .collect(Collectors.toList());
     }
 
+    @Override
     public boolean hasCustomers() {
         return customerRepository.count() > 0;
     }

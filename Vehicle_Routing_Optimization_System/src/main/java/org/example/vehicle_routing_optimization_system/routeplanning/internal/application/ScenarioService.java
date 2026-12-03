@@ -6,6 +6,8 @@ import org.example.vehicle_routing_optimization_system.routeplanning.web.dto.Sce
 import org.example.vehicle_routing_optimization_system.fleet.api.FleetManagement;
 import org.example.vehicle_routing_optimization_system.deliveries.api.DeliveryManagement;
 import org.example.vehicle_routing_optimization_system.routeplanning.internal.infrastructure.persistence.ScenarioRepository;
+import org.example.vehicle_routing_optimization_system.routeplanning.api.CreateScenarioCommand;
+import org.example.vehicle_routing_optimization_system.routeplanning.api.ScenarioManagement;
 import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
@@ -13,7 +15,7 @@ import java.util.List;
 import java.util.Set;
 
 @Service
-public class ScenarioService {
+public class ScenarioService implements ScenarioManagement {
 
     private final ScenarioRepository scenarioRepository;
     private final FleetManagement fleetManagement;
@@ -37,6 +39,21 @@ public class ScenarioService {
 
     public void saveScenario(Scenario scenario) {
         scenarioRepository.save(scenario);
+    }
+
+    @Override
+    public Long createScenario(CreateScenarioCommand command) {
+        ScenarioDTO dto = new ScenarioDTO();
+        dto.setName(command.name());
+        dto.setVehicleIds(command.vehicleIds());
+        dto.setDeliveryIds(command.deliveryIds());
+        Scenario scenario = fromDto(dto);
+        return scenarioRepository.save(scenario).getId();
+    }
+
+    @Override
+    public long countScenarios() {
+        return scenarioRepository.count();
     }
 
     public ScenarioDTO toDto(Scenario scenario) {
