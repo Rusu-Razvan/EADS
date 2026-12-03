@@ -1,6 +1,6 @@
 package org.example.vehicle_routing_optimization_system.bootstrap;
 
-import org.example.vehicle_routing_optimization_system.customers.CustomerProfile;
+import org.example.vehicle_routing_optimization_system.customers.api.CustomerProfile;
 import org.example.vehicle_routing_optimization_system.customers.internal.application.CustomerService;
 import org.example.vehicle_routing_optimization_system.deliveries.internal.domain.model.Delivery;
 import org.example.vehicle_routing_optimization_system.deliveries.internal.application.DeliveryService;
@@ -9,8 +9,8 @@ import org.example.vehicle_routing_optimization_system.fleet.internal.domain.mod
 import org.example.vehicle_routing_optimization_system.fleet.internal.domain.model.Vehicle;
 import org.example.vehicle_routing_optimization_system.fleet.internal.application.DepotService;
 import org.example.vehicle_routing_optimization_system.fleet.internal.application.VehicleService;
-import org.example.vehicle_routing_optimization_system.routeplanning.internal.scenario.model.Scenario;
-import org.example.vehicle_routing_optimization_system.routeplanning.internal.scenario.service.ScenarioService;
+import org.example.vehicle_routing_optimization_system.routeplanning.internal.domain.model.Scenario;
+import org.example.vehicle_routing_optimization_system.routeplanning.internal.application.ScenarioService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
@@ -88,8 +88,8 @@ public class VrosRunner implements CommandLineRunner {
             // 5. Scenariu (Relația ManyToMany cu Vehicule și Livrări)
             Scenario scenario = new Scenario();
             scenario.setName("Scenariul 1 - București Nord");
-            scenario.setVehicles(new HashSet<>(Set.of(v1, v2)));
-            scenario.setDeliveries(new HashSet<>(Set.of(d1, d2)));
+            scenario.setVehicleIds(new HashSet<>(Set.of(v1.getId(), v2.getId())));
+            scenario.setDeliveryIds(new HashSet<>(Set.of(d1.getId(), d2.getId())));
             scenarioService.saveScenario(scenario);
 
             System.out.println(">>> Datele de test cu noul model au fost inserate cu succes! <<<");

@@ -1,13 +1,15 @@
 package org.example.vehicle_routing_optimization_system.deliveries.internal.application;
 
-import org.example.vehicle_routing_optimization_system.customers.CustomerManagement;
-import org.example.vehicle_routing_optimization_system.deliveries.DeliveryManagement;
+import org.example.vehicle_routing_optimization_system.customers.api.CustomerManagement;
+import org.example.vehicle_routing_optimization_system.deliveries.api.DeliveryPlanningData;
+import org.example.vehicle_routing_optimization_system.deliveries.api.DeliveryManagement;
 import org.example.vehicle_routing_optimization_system.deliveries.internal.domain.model.Delivery;
 import org.example.vehicle_routing_optimization_system.exception.ResourceNotFoundException;
 import org.example.vehicle_routing_optimization_system.deliveries.internal.infrastructure.persistence.DeliveryRepository;
-import org.example.vehicle_routing_optimization_system.identity.IdentityManagement;
+import org.example.vehicle_routing_optimization_system.identity.api.IdentityManagement;
 import org.springframework.stereotype.Service;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -61,5 +63,15 @@ public class DeliveryService implements DeliveryManagement {
     @Override
     public Optional<Long> findCustomerIdByDeliveryId(Long deliveryId) {
         return deliveryRepository.findById(deliveryId).map(Delivery::getCustomerId);
+    }
+
+    @Override
+    public List<DeliveryPlanningData> getDeliveryPlanningData(Collection<Long> deliveryIds) {
+        return deliveryRepository.findAllById(deliveryIds).stream()
+                .map(delivery -> new DeliveryPlanningData(
+                        delivery.getId(),
+                        delivery.getQuantity(),
+                        delivery.getCustomerId()))
+                .toList();
     }
 }

@@ -1,6 +1,6 @@
 package org.example.vehicle_routing_optimization_system.identity.internal.application;
 
-import org.example.vehicle_routing_optimization_system.identity.IdentityManagement;
+import org.example.vehicle_routing_optimization_system.identity.api.IdentityManagement;
 import org.example.vehicle_routing_optimization_system.identity.internal.infrastructure.persistence.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

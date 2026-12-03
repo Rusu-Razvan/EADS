@@ -1,13 +1,13 @@
 package org.example.vehicle_routing_optimization_system;
 
-import org.example.vehicle_routing_optimization_system.customers.CustomerManagement;
+import org.example.vehicle_routing_optimization_system.customers.api.CustomerManagement;
 import org.example.vehicle_routing_optimization_system.customers.internal.application.CustomerService;
 import org.example.vehicle_routing_optimization_system.customers.web.dto.CustomerDTO;
 import org.example.vehicle_routing_optimization_system.fleet.internal.infrastructure.persistence.DriverRepository;
 import org.example.vehicle_routing_optimization_system.identity.internal.application.AuthService;
 import org.example.vehicle_routing_optimization_system.identity.internal.domain.model.User;
 import org.example.vehicle_routing_optimization_system.identity.internal.infrastructure.persistence.UserRepository;
-import org.example.vehicle_routing_optimization_system.persons.PersonManagement;
+import org.example.vehicle_routing_optimization_system.persons.api.PersonManagement;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

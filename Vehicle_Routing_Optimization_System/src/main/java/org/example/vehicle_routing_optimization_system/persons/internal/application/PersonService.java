@@ -1,8 +1,8 @@
 package org.example.vehicle_routing_optimization_system.persons.internal.application;
 
 import org.example.vehicle_routing_optimization_system.exception.ResourceNotFoundException;
-import org.example.vehicle_routing_optimization_system.persons.PersonDto;
-import org.example.vehicle_routing_optimization_system.persons.PersonManagement;
+import org.example.vehicle_routing_optimization_system.persons.api.PersonDto;
+import org.example.vehicle_routing_optimization_system.persons.api.PersonManagement;
 import org.example.vehicle_routing_optimization_system.persons.internal.domain.model.Person;
 import org.example.vehicle_routing_optimization_system.persons.internal.infrastructure.persistence.PersonRepository;
 import org.springframework.stereotype.Service;

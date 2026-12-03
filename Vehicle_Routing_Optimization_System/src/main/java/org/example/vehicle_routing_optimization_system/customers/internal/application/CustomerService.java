@@ -1,16 +1,16 @@
 package org.example.vehicle_routing_optimization_system.customers.internal.application;
 
-import org.example.vehicle_routing_optimization_system.customers.CustomerLocation;
-import org.example.vehicle_routing_optimization_system.customers.CustomerManagement;
-import org.example.vehicle_routing_optimization_system.customers.CustomerProfile;
+import org.example.vehicle_routing_optimization_system.customers.api.CustomerLocation;
+import org.example.vehicle_routing_optimization_system.customers.api.CustomerManagement;
+import org.example.vehicle_routing_optimization_system.customers.api.CustomerProfile;
 import org.example.vehicle_routing_optimization_system.customers.internal.domain.model.Coordinates;
 import org.example.vehicle_routing_optimization_system.customers.internal.domain.model.Customer;
 import org.example.vehicle_routing_optimization_system.customers.web.dto.CustomerDTO;
 import org.example.vehicle_routing_optimization_system.exception.ResourceNotFoundException;
 import org.example.vehicle_routing_optimization_system.customers.internal.infrastructure.persistence.CustomerRepository;
 import org.example.vehicle_routing_optimization_system.customers.web.dto.CoordinatesDTO;
-import org.example.vehicle_routing_optimization_system.persons.PersonDto;
-import org.example.vehicle_routing_optimization_system.persons.PersonManagement;
+import org.example.vehicle_routing_optimization_system.persons.api.PersonDto;
+import org.example.vehicle_routing_optimization_system.persons.api.PersonManagement;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

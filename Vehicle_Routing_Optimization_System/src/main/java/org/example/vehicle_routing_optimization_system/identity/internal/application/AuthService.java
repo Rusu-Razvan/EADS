@@ -1,13 +1,13 @@
 package org.example.vehicle_routing_optimization_system.identity.internal.application;
 
-import org.example.vehicle_routing_optimization_system.customers.CustomerManagement;
-import org.example.vehicle_routing_optimization_system.customers.CustomerProfile;
-import org.example.vehicle_routing_optimization_system.fleet.DriverManagement;
-import org.example.vehicle_routing_optimization_system.fleet.DriverProfile;
+import org.example.vehicle_routing_optimization_system.customers.api.CustomerManagement;
+import org.example.vehicle_routing_optimization_system.customers.api.CustomerProfile;
+import org.example.vehicle_routing_optimization_system.fleet.api.DriverManagement;
+import org.example.vehicle_routing_optimization_system.fleet.api.DriverProfile;
 import org.example.vehicle_routing_optimization_system.identity.internal.domain.model.Role;
 import org.example.vehicle_routing_optimization_system.identity.internal.domain.model.User;
 import org.example.vehicle_routing_optimization_system.identity.internal.infrastructure.persistence.UserRepository;
-import org.example.vehicle_routing_optimization_system.persons.PersonManagement;
+import org.example.vehicle_routing_optimization_system.persons.api.PersonManagement;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

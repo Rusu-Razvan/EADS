@@ -1,7 +1,7 @@
 package org.example.vehicle_routing_optimization_system.identity.internal.infrastructure.security;
 
-import org.example.vehicle_routing_optimization_system.customers.CustomerManagement;
-import org.example.vehicle_routing_optimization_system.identity.IdentityManagement;
+import org.example.vehicle_routing_optimization_system.customers.api.CustomerManagement;
+import org.example.vehicle_routing_optimization_system.identity.api.IdentityManagement;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 

@@ -1,11 +1,11 @@
 package org.example.vehicle_routing_optimization_system.fleet.internal.application;
 
-import org.example.vehicle_routing_optimization_system.fleet.DriverManagement;
-import org.example.vehicle_routing_optimization_system.fleet.DriverProfile;
+import org.example.vehicle_routing_optimization_system.fleet.api.DriverManagement;
+import org.example.vehicle_routing_optimization_system.fleet.api.DriverProfile;
 import org.example.vehicle_routing_optimization_system.fleet.internal.domain.model.Driver;
 import org.example.vehicle_routing_optimization_system.fleet.internal.infrastructure.persistence.DriverRepository;
-import org.example.vehicle_routing_optimization_system.persons.PersonDto;
-import org.example.vehicle_routing_optimization_system.persons.PersonManagement;
+import org.example.vehicle_routing_optimization_system.persons.api.PersonDto;
+import org.example.vehicle_routing_optimization_system.persons.api.PersonManagement;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
