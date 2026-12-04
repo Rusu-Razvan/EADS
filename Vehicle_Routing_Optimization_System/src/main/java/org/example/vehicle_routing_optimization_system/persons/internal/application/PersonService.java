@@ -9,6 +9,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
+import java.util.Collection;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class PersonService implements PersonManagement {
@@ -46,6 +50,14 @@ public class PersonService implements PersonManagement {
         return personRepository.findById(id)
                 .map(PersonService::toDto)
                 .orElseThrow(() -> new ResourceNotFoundException("Persoana cu ID-ul " + id + " nu a fost găsită."));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Long, PersonDto> getPersons(Collection<Long> ids) {
+        return personRepository.findAllById(ids).stream()
+                .map(PersonService::toDto)
+                .collect(Collectors.toMap(PersonDto::id, Function.identity()));
     }
 
     @Override

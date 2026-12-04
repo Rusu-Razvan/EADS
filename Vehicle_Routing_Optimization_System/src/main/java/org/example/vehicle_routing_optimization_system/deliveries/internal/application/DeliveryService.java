@@ -8,7 +8,6 @@ import org.example.vehicle_routing_optimization_system.deliveries.api.DeliveryMa
 import org.example.vehicle_routing_optimization_system.deliveries.internal.domain.model.Delivery;
 import org.example.vehicle_routing_optimization_system.exception.ResourceNotFoundException;
 import org.example.vehicle_routing_optimization_system.deliveries.internal.infrastructure.persistence.DeliveryRepository;
-import org.example.vehicle_routing_optimization_system.identity.api.IdentityManagement;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,16 +22,13 @@ public class DeliveryService implements DeliveryManagement {
 
     private final DeliveryRepository deliveryRepository;
     private final CustomerManagement customerManagement;
-    private final IdentityManagement identityManagement;
     private final ApplicationEventPublisher eventPublisher;
 
     public DeliveryService(DeliveryRepository deliveryRepository,
                            CustomerManagement customerManagement,
-                           IdentityManagement identityManagement,
                            ApplicationEventPublisher eventPublisher) {
         this.deliveryRepository = deliveryRepository;
         this.customerManagement = customerManagement;
-        this.identityManagement = identityManagement;
         this.eventPublisher = eventPublisher;
     }
 
@@ -40,9 +36,11 @@ public class DeliveryService implements DeliveryManagement {
         return deliveryRepository.findAll();
     }
 
-    public List<Delivery> getDeliveriesForUser(String email) {
-        return identityManagement.findPersonIdByEmail(email)
-                .flatMap(customerManagement::findCustomerIdByPersonId)
+    public List<Delivery> getDeliveriesForUser(Long personId) {
+        if (personId == null) {
+            return List.of();
+        }
+        return customerManagement.findCustomerIdByPersonId(personId)
                 .map(deliveryRepository::findByCustomerId)
                 .orElseGet(List::of);
     }

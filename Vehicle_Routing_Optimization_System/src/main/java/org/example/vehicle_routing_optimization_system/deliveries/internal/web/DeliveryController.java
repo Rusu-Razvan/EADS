@@ -24,7 +24,7 @@ public class DeliveryController {
         List<Delivery> deliveries = authentication.getAuthorities().stream()
                 .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"))
                 ? service.getAllDeliveries()
-                : service.getDeliveriesForUser(authentication.getName());
+                : service.getDeliveriesForUser(getPersonId(authentication));
         return deliveries.stream().map(this::dto).collect(Collectors.toList());
     }
     
@@ -32,7 +32,7 @@ public class DeliveryController {
     @PreAuthorize("hasRole('ADMIN') or @deliveryAuthorization.isOwner(#id, authentication)")
     public DeliveryDTO one(@PathVariable Long id) { return dto(service.getRequired(id)); }
     
-    @PostMapping @PreAuthorize("hasRole('ADMIN') or @customerAuthorization.isOwner(#input.customerId, authentication)")
+    @PostMapping @PreAuthorize("hasRole('ADMIN') or @deliveryAuthorization.isCustomerOwner(#input.customerId, authentication)")
     public ResponseEntity<DeliveryDTO> create(@Valid @RequestBody DeliveryDTO input) {
         return ResponseEntity.status(HttpStatus.CREATED).body(dto(save(input, new Delivery())));
     }
@@ -50,5 +50,9 @@ public class DeliveryController {
     private DeliveryDTO dto(Delivery d) {
         DeliveryDTO x = new DeliveryDTO(); x.setId(d.getId()); x.setCustomerId(d.getCustomerId());
         x.setQuantity(d.getQuantity()); x.setNotes(d.getNotes()); x.setTimestamp(d.getTimestamp()); return x;
+    }
+
+    private Long getPersonId(Authentication authentication) {
+        return authentication.getDetails() instanceof Long personId ? personId : null;
     }
 }

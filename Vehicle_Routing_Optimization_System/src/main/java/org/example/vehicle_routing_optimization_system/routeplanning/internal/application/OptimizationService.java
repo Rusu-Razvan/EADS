@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class OptimizationService {
@@ -100,10 +101,12 @@ public class OptimizationService {
                         ))
                         .toList();
 
+        Map<Long, CustomerLocation> customerLocations = customerManagement.getLocations(
+                scenarioDeliveries.stream().map(DeliveryPlanningData::customerId).toList());
         List<OptimizationRequestEvent.DeliveryData> deliveries =
                 scenarioDeliveries.stream()
                         .map(delivery -> {
-                            CustomerLocation location = customerManagement.getLocation(delivery.customerId());
+                            CustomerLocation location = customerLocations.get(delivery.customerId());
                             return new OptimizationRequestEvent.DeliveryData(
                                     delivery.id(), delivery.quantity(), location.x(), location.y());
                         })

@@ -15,6 +15,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -30,14 +34,19 @@ public class CustomerService implements CustomerManagement {
     }
 
     public List<CustomerDTO> getAllCustomersDTO() {
-        return customerRepository.findAll().stream()
-                .map(this::convertToDTO)
+        List<Customer> customers = customerRepository.findAll();
+        Map<Long, PersonDto> people = personManagement.getPersons(
+                customers.stream().map(Customer::getPersonId).toList());
+        return customers.stream()
+                .map(customer -> {
+                    PersonDto person = people.get(customer.getPersonId());
+                    if (person == null) {
+                        throw new ResourceNotFoundException(
+                                "Persoana cu ID-ul " + customer.getPersonId() + " nu a fost găsită.");
+                    }
+                    return convertToDTO(customer, person);
+                })
                 .collect(Collectors.toList());
-    }
-
-    @Override
-    public boolean hasCustomers() {
-        return customerRepository.count() > 0;
     }
 
     @Override
@@ -84,7 +93,10 @@ public class CustomerService implements CustomerManagement {
     }
 
     private CustomerDTO convertToDTO(Customer customer) {
-        PersonDto person = personManagement.getPerson(customer.getPersonId());
+        return convertToDTO(customer, personManagement.getPerson(customer.getPersonId()));
+    }
+
+    private CustomerDTO convertToDTO(Customer customer, PersonDto person) {
         CustomerDTO dto = new CustomerDTO();
         dto.setId(customer.getId());
         dto.setName(person.name());
@@ -121,6 +133,24 @@ public class CustomerService implements CustomerManagement {
     public CustomerLocation getLocation(Long customerId) {
         Customer customer = getRequiredCustomer(customerId);
         return new CustomerLocation(customer.getCoordinates().getX(), customer.getCoordinates().getY());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Long, CustomerLocation> getLocations(Collection<Long> customerIds) {
+        Map<Long, CustomerLocation> locations = new HashMap<>();
+        customerRepository.findAllById(customerIds).forEach(customer ->
+                locations.put(customer.getId(),
+                        new CustomerLocation(customer.getCoordinates().getX(), customer.getCoordinates().getY())));
+
+        var missingCustomerIds = new HashSet<>(customerIds);
+        missingCustomerIds.removeAll(locations.keySet());
+        if (!missingCustomerIds.isEmpty()) {
+            Long missingCustomerId = missingCustomerIds.iterator().next();
+            throw new ResourceNotFoundException(
+                    "Clientul cu ID-ul " + missingCustomerId + " nu a fost găsit.");
+        }
+        return Map.copyOf(locations);
     }
 
     @Override

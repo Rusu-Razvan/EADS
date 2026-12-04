@@ -3,7 +3,6 @@ package org.example.vehicle_routing_optimization_system.deliveries.internal.infr
 import org.example.vehicle_routing_optimization_system.deliveries.internal.infrastructure.persistence.DeliveryRepository;
 import org.example.vehicle_routing_optimization_system.deliveries.internal.domain.model.Delivery;
 import org.example.vehicle_routing_optimization_system.customers.api.CustomerManagement;
-import org.example.vehicle_routing_optimization_system.identity.api.IdentityManagement;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
@@ -12,23 +11,33 @@ public class DeliveryAuthorization {
 
     private final DeliveryRepository deliveryRepository;
     private final CustomerManagement customerManagement;
-    private final IdentityManagement identityManagement;
 
     public DeliveryAuthorization(DeliveryRepository deliveryRepository,
-                                 CustomerManagement customerManagement,
-                                 IdentityManagement identityManagement) {
+                                 CustomerManagement customerManagement) {
         this.deliveryRepository = deliveryRepository;
         this.customerManagement = customerManagement;
-        this.identityManagement = identityManagement;
     }
 
     public boolean isOwner(Long deliveryId, Authentication authentication) {
         if (deliveryId == null || authentication == null || !authentication.isAuthenticated()) {
             return false;
         }
-        return deliveryRepository.findById(deliveryId).map(Delivery::getCustomerId)
-                .flatMap(customerId -> identityManagement.findPersonIdByEmail(authentication.getName())
-                        .map(personId -> customerManagement.isOwnedByPerson(customerId, personId)))
+        Long personId = getPersonId(authentication);
+        return personId != null && deliveryRepository.findById(deliveryId)
+                .map(Delivery::getCustomerId)
+                .map(customerId -> customerManagement.isOwnedByPerson(customerId, personId))
                 .orElse(false);
+    }
+
+    public boolean isCustomerOwner(Long customerId, Authentication authentication) {
+        if (customerId == null || authentication == null || !authentication.isAuthenticated()) {
+            return false;
+        }
+        Long personId = getPersonId(authentication);
+        return personId != null && customerManagement.isOwnedByPerson(customerId, personId);
+    }
+
+    private Long getPersonId(Authentication authentication) {
+        return authentication.getDetails() instanceof Long personId ? personId : null;
     }
 }

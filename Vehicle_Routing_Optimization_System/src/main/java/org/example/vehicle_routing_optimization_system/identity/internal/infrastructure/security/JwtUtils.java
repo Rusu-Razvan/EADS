@@ -29,9 +29,13 @@ public class JwtUtils {
         return Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
     }
 
-    public String generateJwtToken(UserDetails userDetails) {
-        return Jwts.builder()
-                .subject(userDetails.getUsername())
+    public String generateJwtToken(UserDetails userDetails, Long personId) {
+        var token = Jwts.builder()
+                .subject(userDetails.getUsername());
+        if (personId != null) {
+            token.claim("personId", personId);
+        }
+        return token
                 .issuedAt(new Date())
                 .expiration(new Date((new Date()).getTime() + jwtExpirationMs))
                 .signWith(getSigningKey())
@@ -45,6 +49,16 @@ public class JwtUtils {
                 .parseSignedClaims(token)
                 .getPayload()
                 .getSubject();
+    }
+
+    public Long getPersonIdFromJwtToken(String token) {
+        Object personId = Jwts.parser()
+                .verifyWith(getSigningKey())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .get("personId");
+        return personId instanceof Number number ? number.longValue() : null;
     }
 
     public boolean validateJwtToken(String authToken) {

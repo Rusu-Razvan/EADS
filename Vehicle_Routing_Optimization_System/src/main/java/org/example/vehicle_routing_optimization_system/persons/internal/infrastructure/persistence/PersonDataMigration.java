@@ -37,21 +37,25 @@ public class PersonDataMigration implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) throws SQLException {
-        migrateProfiles("customers");
-        migrateProfiles("drivers");
-        migrateUsers();
-
-        makeLegacyPersonalColumnsNullable("customers");
-        makeLegacyPersonalColumnsNullable("drivers");
-
-        requireProfilePersonIds("customers");
-        requireProfilePersonIds("drivers");
-        addUniqueConstraint("customers", "person_id", "uq_customers_person_id");
-        addUniqueConstraint("drivers", "person_id", "uq_drivers_person_id");
-        addUniqueConstraint("users", "person_id", "uq_users_person_id");
-        addForeignKey("customers", "person_id", "fk_customers_person");
-        addForeignKey("drivers", "person_id", "fk_drivers_person");
-        addForeignKey("users", "person_id", "fk_users_person");
+        if (hasTable("customers")) {
+            migrateProfiles("customers");
+            makeLegacyPersonalColumnsNullable("customers");
+            requireProfilePersonIds("customers");
+            addUniqueConstraint("customers", "person_id", "uq_customers_person_id");
+            addForeignKey("customers", "person_id", "fk_customers_person");
+        }
+        if (hasTable("drivers")) {
+            migrateProfiles("drivers");
+            makeLegacyPersonalColumnsNullable("drivers");
+            requireProfilePersonIds("drivers");
+            addUniqueConstraint("drivers", "person_id", "uq_drivers_person_id");
+            addForeignKey("drivers", "person_id", "fk_drivers_person");
+        }
+        if (hasTable("users")) {
+            migrateUsers();
+            addUniqueConstraint("users", "person_id", "uq_users_person_id");
+            addForeignKey("users", "person_id", "fk_users_person");
+        }
     }
 
     private void migrateProfiles(String table) throws SQLException {
@@ -85,8 +89,8 @@ public class PersonDataMigration implements ApplicationRunner {
     }
 
     private void migrateUsers() throws SQLException {
-        boolean hasCustomerId = hasColumn("users", "customer_id");
-        boolean hasDriverId = hasColumn("users", "driver_id");
+        boolean hasCustomerId = hasTable("customers") && hasColumn("users", "customer_id");
+        boolean hasDriverId = hasTable("drivers") && hasColumn("users", "driver_id");
         List<String> select = new ArrayList<>(List.of("id", "person_id", "role"));
         if (hasCustomerId) select.add("customer_id");
         if (hasDriverId) select.add("driver_id");
@@ -215,6 +219,21 @@ public class PersonDataMigration implements ApplicationRunner {
                         if (column.equalsIgnoreCase(columns.getString("COLUMN_NAME"))) {
                             return true;
                         }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean hasTable(String table) throws SQLException {
+        try (Connection connection = dataSource.getConnection()) {
+            DatabaseMetaData metadata = connection.getMetaData();
+            try (ResultSet tables = metadata.getTables(
+                    connection.getCatalog(), connection.getSchema(), null, new String[]{"TABLE"})) {
+                while (tables.next()) {
+                    if (table.equalsIgnoreCase(tables.getString("TABLE_NAME"))) {
+                        return true;
                     }
                 }
             }
