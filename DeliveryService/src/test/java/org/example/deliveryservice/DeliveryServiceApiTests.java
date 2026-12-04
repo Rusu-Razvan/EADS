@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -80,6 +81,31 @@ class DeliveryServiceApiTests {
     }
 
     @Test
+    void getsAllDeliveriesOrFiltersByCustomerId() throws Exception {
+        Delivery first = deliveryRepository.save(new Delivery(
+                10.0,
+                "First",
+                LocalDateTime.of(2026, 12, 5, 9, 0),
+                51L));
+        Delivery second = deliveryRepository.save(new Delivery(
+                20.0,
+                "Second",
+                LocalDateTime.of(2026, 12, 5, 10, 0),
+                52L));
+
+        mockMvc.perform(get("/api/deliveries"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].id").value(containsInAnyOrder(
+                        first.getId().intValue(),
+                        second.getId().intValue())));
+
+        mockMvc.perform(get("/api/deliveries").param("customerId", "51"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].id").value(contains(first.getId().intValue())))
+                .andExpect(jsonPath("$[*].customerId").value(contains(51)));
+    }
+
+    @Test
     void returnsPlanningDataForMultipleDeliveryIds() throws Exception {
         Delivery first = deliveryRepository.save(new Delivery(
                 12.5,
@@ -93,7 +119,7 @@ class DeliveryServiceApiTests {
                 102L));
 
         mockMvc.perform(get("/api/deliveries/planning-data")
-                        .param("ids", first.getId().toString(), second.getId().toString()))
+                        .param("ids", first.getId() + "," + second.getId()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].id").value(containsInAnyOrder(
                         first.getId().intValue(),
@@ -106,6 +132,50 @@ class DeliveryServiceApiTests {
                         .value(contains(20.0)))
                 .andExpect(jsonPath("$[?(@.id == " + second.getId() + ")].customerId")
                         .value(contains(102)));
+    }
+
+    @Test
+    void updatesDeliveryFieldsUsingThePathId() throws Exception {
+        Delivery saved = deliveryRepository.save(new Delivery(
+                40.0,
+                "Before update",
+                LocalDateTime.of(2026, 12, 5, 14, 0),
+                104L));
+
+        mockMvc.perform(put("/api/deliveries/{id}", saved.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "customerId": 105,
+                                  "quantity": 55.0,
+                                  "notes": "Updated",
+                                  "timestamp": "2026-12-06T15:30:00"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(saved.getId()))
+                .andExpect(jsonPath("$.customerId").value(105))
+                .andExpect(jsonPath("$.quantity").value(55.0))
+                .andExpect(jsonPath("$.notes").value("Updated"))
+                .andExpect(jsonPath("$.timestamp").value("2026-12-06T15:30:00"));
+
+        Delivery updated = deliveryRepository.findById(saved.getId()).orElseThrow();
+        assertEquals(105L, updated.getCustomerId());
+        assertEquals(55.0, updated.getQuantity());
+        assertEquals("Updated", updated.getNotes());
+        assertEquals(LocalDateTime.of(2026, 12, 6, 15, 30), updated.getTimestamp());
+
+        mockMvc.perform(put("/api/deliveries/{id}", 999999L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "customerId": 105,
+                                  "quantity": 55.0,
+                                  "notes": "Updated",
+                                  "timestamp": "2026-12-06T15:30:00"
+                                }
+                                """))
+                .andExpect(status().isNotFound());
     }
 
     @Test

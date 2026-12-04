@@ -5,7 +5,7 @@ import jakarta.validation.constraints.Positive;
 
 import java.time.LocalDateTime;
 
-public record CreateDeliveryRequest(
+public record DeliveryRequest(
         @NotNull Long customerId,
         @Positive double quantity,
         String notes,

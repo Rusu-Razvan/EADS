@@ -1,6 +1,6 @@
 package org.example.deliveryservice.service;
 
-import org.example.deliveryservice.dto.CreateDeliveryRequest;
+import org.example.deliveryservice.dto.DeliveryRequest;
 import org.example.deliveryservice.dto.DeliveryPlanningData;
 import org.example.deliveryservice.dto.DeliveryResponse;
 import org.example.deliveryservice.entity.Delivery;
@@ -21,7 +21,17 @@ public class DeliveryService {
     }
 
     @Transactional
-    public DeliveryResponse createDelivery(CreateDeliveryRequest request) {
+    public List<DeliveryResponse> getDeliveries(Long customerId) {
+        List<Delivery> deliveries = customerId == null
+                ? deliveryRepository.findAll()
+                : deliveryRepository.findByCustomerId(customerId);
+        return deliveries.stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @Transactional
+    public DeliveryResponse createDelivery(DeliveryRequest request) {
         Delivery delivery = new Delivery(
                 request.quantity(),
                 request.notes(),
@@ -33,6 +43,16 @@ public class DeliveryService {
     @Transactional(readOnly = true)
     public DeliveryResponse getDelivery(Long id) {
         return toResponse(findRequired(id));
+    }
+
+    @Transactional
+    public DeliveryResponse updateDelivery(Long id, DeliveryRequest request) {
+        Delivery delivery = findRequired(id);
+        delivery.setCustomerId(request.customerId());
+        delivery.setQuantity(request.quantity());
+        delivery.setNotes(request.notes());
+        delivery.setTimestamp(request.timestamp());
+        return toResponse(deliveryRepository.save(delivery));
     }
 
     @Transactional(readOnly = true)
