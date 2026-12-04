@@ -9,10 +9,10 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>org.example</groupId>
-	<artifactId>DistanceEstimatorService</artifactId>
+	<artifactId>DistanceEstimator</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>DistanceEstimatorService</name>
-	<description>DistanceEstimatorService</description>
+	<name>DistanceEstimator</name>
+	<description>DistanceEstimator</description>
 	<url/>
 	<licenses>
 		<license/>
