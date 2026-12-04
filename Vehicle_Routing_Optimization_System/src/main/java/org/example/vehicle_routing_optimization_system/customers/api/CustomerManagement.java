@@ -11,8 +11,6 @@ public interface CustomerManagement {
 
     boolean isOwnedByPerson(Long customerId, Long personId);
 
-    CustomerLocation getLocation(Long customerId);
-
     Map<Long, CustomerLocation> getLocations(Collection<Long> customerIds);
 
     boolean existsById(Long customerId);

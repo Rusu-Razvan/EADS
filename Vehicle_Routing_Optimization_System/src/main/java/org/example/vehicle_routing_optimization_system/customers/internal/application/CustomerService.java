@@ -130,13 +130,6 @@ public class CustomerService implements CustomerManagement {
 
     @Override
     @Transactional(readOnly = true)
-    public CustomerLocation getLocation(Long customerId) {
-        Customer customer = getRequiredCustomer(customerId);
-        return new CustomerLocation(customer.getCoordinates().getX(), customer.getCoordinates().getY());
-    }
-
-    @Override
-    @Transactional(readOnly = true)
     public Map<Long, CustomerLocation> getLocations(Collection<Long> customerIds) {
         Map<Long, CustomerLocation> locations = new HashMap<>();
         customerRepository.findAllById(customerIds).forEach(customer ->

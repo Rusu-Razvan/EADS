@@ -2,7 +2,7 @@ package org.example.vehicle_routing_optimization_system.identity.internal.web;
 
 import org.example.vehicle_routing_optimization_system.identity.internal.infrastructure.security.JwtUtils;
 import org.example.vehicle_routing_optimization_system.identity.internal.application.AuthService;
-import org.example.vehicle_routing_optimization_system.identity.api.IdentityManagement;
+import org.example.vehicle_routing_optimization_system.identity.internal.infrastructure.persistence.UserRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -20,14 +20,14 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final AuthService authService;
     private final JwtUtils jwtUtils;
-    private final IdentityManagement identityManagement;
+    private final UserRepository userRepository;
 
     public AuthController(AuthenticationManager authenticationManager, AuthService authService,
-                          JwtUtils jwtUtils, IdentityManagement identityManagement) {
+                          JwtUtils jwtUtils, UserRepository userRepository) {
         this.authenticationManager = authenticationManager;
         this.authService = authService;
         this.jwtUtils = jwtUtils;
-        this.identityManagement = identityManagement;
+        this.userRepository = userRepository;
     }
 
     @PostMapping({"/register", "/api/auth/register"})
@@ -48,7 +48,9 @@ public class AuthController {
         );
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
-        Long personId = identityManagement.findPersonIdByEmail(authentication.getName()).orElse(null);
+        Long personId = userRepository.findByEmail(authentication.getName())
+                .map(user -> user.getPersonId())
+                .orElse(null);
         String jwt = jwtUtils.generateJwtToken((UserDetails) authentication.getPrincipal(), personId);
 
         return ResponseEntity.ok(Map.of("token", jwt));
