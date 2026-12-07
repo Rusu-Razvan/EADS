@@ -50,15 +50,6 @@ CREATE TABLE IF NOT EXISTS customers (
     CONSTRAINT fk_customers_person FOREIGN KEY (person_id) REFERENCES persons(id)
 );
 
-CREATE TABLE IF NOT EXISTS deliveries (
-    id BIGSERIAL PRIMARY KEY,
-    customer_id BIGINT NOT NULL,
-    quantity DOUBLE PRECISION NOT NULL,
-    notes TEXT,
-    timestamp TIMESTAMP NOT NULL,
-    CONSTRAINT fk_delivery_customer FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE
-);
-
 CREATE TABLE IF NOT EXISTS scenarios (
     id BIGSERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL UNIQUE
@@ -76,8 +67,7 @@ CREATE TABLE IF NOT EXISTS scenario_deliveries (
     scenario_id BIGINT NOT NULL,
     delivery_id BIGINT NOT NULL,
     PRIMARY KEY (scenario_id, delivery_id),
-    CONSTRAINT fk_sc_del_scenario FOREIGN KEY (scenario_id) REFERENCES scenarios(id) ON DELETE CASCADE,
-    CONSTRAINT fk_sc_del_delivery FOREIGN KEY (delivery_id) REFERENCES deliveries(id) ON DELETE CASCADE
+    CONSTRAINT fk_sc_del_scenario FOREIGN KEY (scenario_id) REFERENCES scenarios(id) ON DELETE CASCADE
 );
 
 INSERT INTO persons (name, email, phone)
@@ -119,23 +109,9 @@ WHERE EXISTS (SELECT 1 FROM customers c JOIN persons p ON p.id = c.person_id
       WHERE v.name = seed.name AND v.depot_id = d.id
   );
 
-INSERT INTO deliveries (customer_id, quantity, notes, timestamp)
-SELECT c.id, seed.quantity, seed.notes, seed.delivery_time
-FROM (VALUES
-    ('alex.popescu@gmail.com', 250.0, 'Dev seed: livrare fragilă', TIMESTAMP '2030-01-01 10:00:00'),
-    ('maria.ionescu@gmail.com', 500.0, 'Dev seed: livrare paletizată', TIMESTAMP '2030-01-01 12:00:00')
-) AS seed(email, quantity, notes, delivery_time)
-JOIN persons p ON p.email = seed.email
-JOIN customers c ON c.person_id = p.id
-WHERE NOT EXISTS (
-    SELECT 1 FROM deliveries d
-    WHERE d.customer_id = c.id AND d.notes = seed.notes
-);
-
 INSERT INTO scenarios (name)
 SELECT 'Scenariul 1 - București Nord'
-WHERE EXISTS (SELECT 1 FROM deliveries d JOIN customers c ON c.id = d.customer_id
-              JOIN persons p ON p.id = c.person_id
+WHERE EXISTS (SELECT 1 FROM customers c JOIN persons p ON p.id = c.person_id
               WHERE p.email IN ('alex.popescu@gmail.com', 'maria.ionescu@gmail.com'))
   AND NOT EXISTS (SELECT 1 FROM scenarios WHERE name = 'Scenariul 1 - București Nord');
 
@@ -147,14 +123,4 @@ WHERE s.name = 'Scenariul 1 - București Nord'
   AND NOT EXISTS (
       SELECT 1 FROM scenario_vehicles sv
       WHERE sv.scenario_id = s.id AND sv.vehicle_id = v.id
-  );
-
-INSERT INTO scenario_deliveries (scenario_id, delivery_id)
-SELECT s.id, d.id
-FROM scenarios s
-JOIN deliveries d ON d.notes IN ('Dev seed: livrare fragilă', 'Dev seed: livrare paletizată')
-WHERE s.name = 'Scenariul 1 - București Nord'
-  AND NOT EXISTS (
-      SELECT 1 FROM scenario_deliveries sd
-      WHERE sd.scenario_id = s.id AND sd.delivery_id = d.id
   );

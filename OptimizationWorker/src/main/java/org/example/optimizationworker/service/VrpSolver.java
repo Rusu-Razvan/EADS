@@ -1,5 +1,8 @@
+
 package org.example.optimizationworker.service;
 
+import org.example.optimizationworker.client.DistanceResponse;
+import org.example.optimizationworker.client.DistanceServiceClient;
 import org.example.optimizationworker.messaging.OptimizationRequestEvent;
 import org.example.optimizationworker.messaging.OptimizationResultEvent;
 import org.springframework.stereotype.Service;
@@ -11,6 +14,12 @@ import java.util.Set;
 
 @Service
 public class VrpSolver {
+
+    private final DistanceServiceClient distanceServiceClient;
+
+    public VrpSolver(DistanceServiceClient distanceServiceClient) {
+        this.distanceServiceClient = distanceServiceClient;
+    }
 
     public OptimizationResultEvent solve(
             OptimizationRequestEvent request
@@ -63,18 +72,21 @@ public class VrpSolver {
 
                     if (visitedDeliveries.contains(delivery.id())) {
                         continue;
-                    } 
+                    }
 
                     if (delivery.quantity() > remainingCapacity) {
                         continue;
                     }
 
-                    double distance = distance(
-                            currentX,
-                            currentY,
-                            delivery.x(),
-                            delivery.y()
-                    );
+                    DistanceResponse response =
+                            distanceServiceClient.estimateDistance(
+                                    currentX,
+                                    currentY,
+                                    delivery.x(),
+                                    delivery.y()
+                            );
+
+                    double distance = response.distance();
 
                     if (distance < nearestDistance) {
                         nearestDistance = distance;
@@ -100,12 +112,15 @@ public class VrpSolver {
             }
 
             // Return to the depot.
-            routeDistance += distance(
-                    currentX,
-                    currentY,
-                    request.depot().x(),
-                    request.depot().y()
-            );
+            DistanceResponse returnDistance =
+                    distanceServiceClient.estimateDistance(
+                            currentX,
+                            currentY,
+                            request.depot().x(),
+                            request.depot().y()
+                    );
+
+            routeDistance += returnDistance.distance();
 
             if (!routeDeliveries.isEmpty()) {
                 routes.add(
@@ -135,17 +150,5 @@ public class VrpSolver {
                 totalDistance,
                 null
         );
-    }
-
-    private double distance(
-            int x1,
-            int y1,
-            int x2,
-            int y2
-    ) {
-        int dx = x2 - x1;
-        int dy = y2 - y1;
-
-        return Math.sqrt(dx * dx + dy * dy);
     }
 }

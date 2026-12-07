@@ -1,20 +1,21 @@
 package org.example.vehicle_routing_optimization_system.deliveries.internal.infrastructure.security;
 
-import org.example.vehicle_routing_optimization_system.deliveries.internal.infrastructure.persistence.DeliveryRepository;
-import org.example.vehicle_routing_optimization_system.deliveries.internal.domain.model.Delivery;
 import org.example.vehicle_routing_optimization_system.customers.api.CustomerManagement;
+import org.example.vehicle_routing_optimization_system.deliveries.internal.infrastructure.client.DeliveryServiceClient;
+import org.example.vehicle_routing_optimization_system.deliveries.internal.web.dto.DeliveryDTO;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 
 @Component("deliveryAuthorization")
 public class DeliveryAuthorization {
 
-    private final DeliveryRepository deliveryRepository;
+    private final DeliveryServiceClient deliveryServiceClient;
     private final CustomerManagement customerManagement;
 
-    public DeliveryAuthorization(DeliveryRepository deliveryRepository,
+    public DeliveryAuthorization(DeliveryServiceClient deliveryServiceClient,
                                  CustomerManagement customerManagement) {
-        this.deliveryRepository = deliveryRepository;
+        this.deliveryServiceClient = deliveryServiceClient;
         this.customerManagement = customerManagement;
     }
 
@@ -23,10 +24,19 @@ public class DeliveryAuthorization {
             return false;
         }
         Long personId = getPersonId(authentication);
-        return personId != null && deliveryRepository.findById(deliveryId)
-                .map(Delivery::getCustomerId)
-                .map(customerId -> customerManagement.isOwnedByPerson(customerId, personId))
-                .orElse(false);
+        if (personId == null) {
+            return false;
+        }
+
+        DeliveryDTO delivery;
+        try {
+            delivery = deliveryServiceClient.getDeliveryById(deliveryId);
+        } catch (HttpClientErrorException.NotFound exception) {
+            return false;
+        }
+        return delivery != null
+                && delivery.getCustomerId() != null
+                && customerManagement.isOwnedByPerson(delivery.getCustomerId(), personId);
     }
 
     public boolean isCustomerOwner(Long customerId, Authentication authentication) {

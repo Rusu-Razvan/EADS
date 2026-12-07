@@ -1,24 +1,24 @@
 package org.example.vehicle_routing_optimization_system.deliveries;
 
-import org.example.vehicle_routing_optimization_system.customers.api.CustomerManagement;
-import org.example.vehicle_routing_optimization_system.customers.api.CustomerProfile;
 import org.example.vehicle_routing_optimization_system.deliveries.api.CreateDeliveryCommand;
 import org.example.vehicle_routing_optimization_system.deliveries.api.DeliveryCreated;
 import org.example.vehicle_routing_optimization_system.deliveries.api.DeliveryManagement;
-import org.example.vehicle_routing_optimization_system.deliveries.internal.domain.model.Delivery;
-import org.example.vehicle_routing_optimization_system.deliveries.internal.infrastructure.persistence.DeliveryRepository;
+import org.example.vehicle_routing_optimization_system.deliveries.internal.infrastructure.client.DeliveryServiceClient;
+import org.example.vehicle_routing_optimization_system.deliveries.internal.web.dto.DeliveryDTO;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.modulith.test.ApplicationModuleTest;
-import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.event.ApplicationEvents;
 import org.springframework.test.context.event.RecordApplicationEvents;
+import org.springframework.test.context.ActiveProfiles;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.when;
 
 @ApplicationModuleTest(mode = ApplicationModuleTest.BootstrapMode.ALL_DEPENDENCIES)
 @ActiveProfiles("dev")
@@ -26,39 +26,37 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 class DeliveryModuleTests {
 
     @Autowired
-    private CustomerManagement customerManagement;
-
-    @Autowired
     private DeliveryManagement deliveryManagement;
-
-    @Autowired
-    private DeliveryRepository deliveryRepository;
 
     @Autowired
     private ApplicationEvents applicationEvents;
 
+    @MockitoBean
+    private DeliveryServiceClient deliveryServiceClient;
+
     @Test
-    void persistsDeliveryAndPublishesDeliveryCreatedFact() {
-        CustomerProfile customer = customerManagement.createProfile(
-                "Module Test Customer",
-                "delivery-module@test.local",
-                "0700000000",
-                "Test address",
-                3,
-                7);
+    void createDeliveryPublishesDeliveryCreatedEvent() {
+        Long deliveryId = 42L;
+        Long customerId = 7L;
+        double quantity = 125.0;
+        CreateDeliveryCommand command = new CreateDeliveryCommand(
+                customerId, quantity, "Test delivery", LocalDateTime.now().plusHours(1));
+        DeliveryDTO response = new DeliveryDTO();
+        response.setId(deliveryId);
+        response.setCustomerId(customerId);
+        response.setQuantity(quantity);
+        response.setNotes(command.notes());
+        response.setTimestamp(command.timestamp());
+        when(deliveryServiceClient.createDelivery(command)).thenReturn(response);
 
-        Long deliveryId = deliveryManagement.createDelivery(new CreateDeliveryCommand(
-                customer.id(), 125.0, "Test delivery", LocalDateTime.now().plusHours(1)));
-
-        Delivery persisted = deliveryRepository.findById(deliveryId).orElseThrow();
-        assertEquals(customer.id(), persisted.getCustomerId());
-        assertEquals(125.0, persisted.getQuantity());
+        assertEquals(deliveryId, deliveryManagement.createDelivery(command));
 
         List<DeliveryCreated> events = applicationEvents.stream(DeliveryCreated.class).toList();
         assertEquals(1, events.size());
-        assertEquals(deliveryId, events.get(0).deliveryId());
-        assertEquals(customer.id(), events.get(0).customerId());
-        assertEquals(125.0, events.get(0).quantity());
-        assertNotNull(events.get(0).createdAt());
+        DeliveryCreated event = events.get(0);
+        assertEquals(deliveryId, event.deliveryId());
+        assertEquals(customerId, event.customerId());
+        assertEquals(quantity, event.quantity());
+        assertNotNull(event.createdAt());
     }
 }
