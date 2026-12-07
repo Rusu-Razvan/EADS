@@ -1,6 +1,7 @@
 package org.example.vehicle_routing_optimization_system.deliveries.internal.infrastructure.security;
 
 import org.example.vehicle_routing_optimization_system.customers.api.CustomerManagement;
+import org.example.vehicle_routing_optimization_system.deliveries.internal.RemoteServiceUnavailableException;
 import org.example.vehicle_routing_optimization_system.deliveries.internal.infrastructure.client.DeliveryServiceClient;
 import org.example.vehicle_routing_optimization_system.deliveries.internal.web.dto.DeliveryDTO;
 import org.junit.jupiter.api.BeforeEach;
@@ -68,9 +69,11 @@ class DeliveryAuthorizationTests {
     @Test
     void doesNotTreatServiceUnavailabilityAsAuthorizationDenial() {
         when(deliveryServiceClient.getDeliveryById(17L))
-                .thenThrow(new ResourceAccessException("DeliveryService unavailable"));
+                .thenThrow(new RemoteServiceUnavailableException(
+                        "DeliveryService is unavailable after retries.",
+                        new ResourceAccessException("DeliveryService unavailable")));
 
-        assertThrows(ResourceAccessException.class,
+        assertThrows(RemoteServiceUnavailableException.class,
                 () -> authorization.isOwner(17L, customerAuthentication(7L)));
     }
 

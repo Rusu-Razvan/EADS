@@ -1,10 +1,14 @@
 package org.example.vehicle_routing_optimization_system.deliveries.internal.infrastructure.client;
 
+import io.github.resilience4j.retry.annotation.Retry;
 import org.example.vehicle_routing_optimization_system.deliveries.api.CreateDeliveryCommand;
 import org.example.vehicle_routing_optimization_system.deliveries.api.DeliveryPlanningData;
+import org.example.vehicle_routing_optimization_system.deliveries.internal.RemoteServiceUnavailableException;
 import org.example.vehicle_routing_optimization_system.deliveries.internal.web.dto.DeliveryDTO;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
 import java.util.Collection;
@@ -31,6 +35,7 @@ public class DeliveryServiceClient {
                 .body(DeliveryDTO.class);
     }
 
+    @Retry(name = "deliveryService", fallbackMethod = "deliveryByIdUnavailable")
     public DeliveryDTO getDeliveryById(Long id) {
         return restClient.get()
                 .uri("/api/deliveries/{id}", id)
@@ -38,6 +43,7 @@ public class DeliveryServiceClient {
                 .body(DeliveryDTO.class);
     }
 
+    @Retry(name = "deliveryService", fallbackMethod = "allDeliveriesUnavailable")
     public List<DeliveryDTO> getAllDeliveries() {
         DeliveryDTO[] deliveries = restClient.get()
                 .uri("/api/deliveries")
@@ -46,6 +52,7 @@ public class DeliveryServiceClient {
         return requireListBody(deliveries, "/api/deliveries");
     }
 
+    @Retry(name = "deliveryService", fallbackMethod = "deliveriesByCustomerUnavailable")
     public List<DeliveryDTO> getDeliveriesByCustomerId(Long customerId) {
         DeliveryDTO[] deliveries = restClient.get()
                 .uri(uriBuilder -> uriBuilder
@@ -57,6 +64,7 @@ public class DeliveryServiceClient {
         return requireListBody(deliveries, "/api/deliveries?customerId=" + customerId);
     }
 
+    @Retry(name = "deliveryService", fallbackMethod = "planningDataUnavailable")
     public List<DeliveryPlanningData> getPlanningData(Collection<Long> ids) {
         if (ids.isEmpty()) {
             return List.of();
@@ -94,5 +102,55 @@ public class DeliveryServiceClient {
         return List.of(Objects.requireNonNull(
                 responseBody,
                 "DeliveryService returned an empty response body for " + endpoint));
+    }
+
+    private DeliveryDTO deliveryByIdUnavailable(Long id, ResourceAccessException cause) {
+        throw newUnavailableException(cause);
+    }
+
+    private DeliveryDTO deliveryByIdUnavailable(Long id, HttpServerErrorException cause) {
+        throw newUnavailableException(cause);
+    }
+
+    private List<DeliveryDTO> allDeliveriesUnavailable(ResourceAccessException cause) {
+        throw newUnavailableException(cause);
+    }
+
+    private List<DeliveryDTO> allDeliveriesUnavailable(HttpServerErrorException cause) {
+        throw newUnavailableException(cause);
+    }
+
+    private List<DeliveryDTO> deliveriesByCustomerUnavailable(
+            Long customerId,
+            ResourceAccessException cause
+    ) {
+        throw newUnavailableException(cause);
+    }
+
+    private List<DeliveryDTO> deliveriesByCustomerUnavailable(
+            Long customerId,
+            HttpServerErrorException cause
+    ) {
+        throw newUnavailableException(cause);
+    }
+
+    private List<DeliveryPlanningData> planningDataUnavailable(
+            Collection<Long> ids,
+            ResourceAccessException cause
+    ) {
+        throw newUnavailableException(cause);
+    }
+
+    private List<DeliveryPlanningData> planningDataUnavailable(
+            Collection<Long> ids,
+            HttpServerErrorException cause
+    ) {
+        throw newUnavailableException(cause);
+    }
+
+    private RemoteServiceUnavailableException newUnavailableException(Throwable cause) {
+        return new RemoteServiceUnavailableException(
+                "DeliveryService is unavailable after retries.",
+                cause);
     }
 }

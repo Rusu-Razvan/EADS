@@ -2,6 +2,7 @@ package org.example.vehicle_routing_optimization_system.deliveries.internal.web;
 
 import org.example.vehicle_routing_optimization_system.customers.api.CustomerManagement;
 import org.example.vehicle_routing_optimization_system.deliveries.api.CreateDeliveryCommand;
+import org.example.vehicle_routing_optimization_system.deliveries.internal.RemoteServiceUnavailableException;
 import org.example.vehicle_routing_optimization_system.deliveries.internal.application.DeliveryCreationService;
 import org.example.vehicle_routing_optimization_system.deliveries.internal.infrastructure.client.DeliveryServiceClient;
 import org.example.vehicle_routing_optimization_system.deliveries.internal.infrastructure.security.DeliveryAuthorization;
@@ -29,6 +30,7 @@ import org.springframework.context.annotation.FilterType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
 
 import java.nio.charset.StandardCharsets;
@@ -46,6 +48,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(
@@ -221,6 +224,10 @@ class DeliveryControllerTests {
     void remoteNotFoundRemainsNotFoundAndConnectivityFailureIsNotMappedToNotFound() throws Exception {
         when(deliveryServiceClient.getDeliveryById(404L)).thenThrow(notFoundException());
         when(deliveryServiceClient.getDeliveryById(503L))
+                .thenThrow(new RemoteServiceUnavailableException(
+                        "DeliveryService is unavailable after retries.",
+                        new ResourceAccessException("DeliveryService unavailable")));
+        when(deliveryServiceClient.getDeliveryById(504L))
                 .thenThrow(new ResourceAccessException("DeliveryService unavailable"));
 
         mockMvc.perform(get("/api/deliveries/404").session(session("ADMIN", 1L)))
@@ -229,20 +236,26 @@ class DeliveryControllerTests {
 
         mockMvc.perform(get("/api/deliveries/503").session(session("ADMIN", 1L)))
                 .andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.error").value("Serviciul remote solicitat nu este disponibil."));
+                .andExpect(jsonPath("$.error").value("Serviciul remote solicitat nu este disponibil."))
+                .andExpect(header().string(HttpHeaders.RETRY_AFTER, "5"));
+
+        mockMvc.perform(get("/api/deliveries/504").session(session("ADMIN", 1L)))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(header().string(HttpHeaders.RETRY_AFTER, "5"));
     }
 
     @Test
     void failedRemoteCreateReturnsServiceUnavailable() throws Exception {
         when(customerManagement.existsById(42L)).thenReturn(true);
         when(deliveryCreationService.createDelivery(command(42L)))
-                .thenThrow(new ResourceAccessException("DeliveryService unavailable"));
+                .thenThrow(serverErrorException());
 
         mockMvc.perform(post("/api/deliveries")
                         .session(session("ADMIN", 1L))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody(42L)))
-                .andExpect(status().isServiceUnavailable());
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(header().string(HttpHeaders.RETRY_AFTER, "5"));
 
         verify(deliveryCreationService).createDelivery(command(42L));
     }
@@ -297,6 +310,15 @@ class DeliveryControllerTests {
         return (HttpClientErrorException.NotFound) HttpClientErrorException.create(
                 HttpStatus.NOT_FOUND,
                 "Not Found",
+                HttpHeaders.EMPTY,
+                new byte[0],
+                StandardCharsets.UTF_8);
+    }
+
+    private static HttpServerErrorException serverErrorException() {
+        return HttpServerErrorException.create(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "Service Unavailable",
                 HttpHeaders.EMPTY,
                 new byte[0],
                 StandardCharsets.UTF_8);
