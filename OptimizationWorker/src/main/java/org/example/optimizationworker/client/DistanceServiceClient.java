@@ -50,16 +50,6 @@ public class DistanceServiceClient {
         return localFallback(fromX, fromY, toX, toY, cause);
     }
 
-    private DistanceResponse estimateLocally(
-            int fromX,
-            int fromY,
-            int toX,
-            int toY,
-            HttpServerErrorException cause
-    ) {
-        return localFallback(fromX, fromY, toX, toY, cause);
-    }
-
     private DistanceResponse localFallback(
             int fromX,
             int fromY,

@@ -68,4 +68,17 @@ class ScenarioServiceTests {
         assertThrows(ResourceNotFoundException.class, () -> scenarioService.fromDto(input));
         verify(deliveryManagement, never()).getDeliveryPlanningData(Set.of());
     }
+
+    @Test
+    void rejectsDeliveryReferencesMissingFromDeliveryApi() {
+        ScenarioDTO input = new ScenarioDTO();
+        input.setName("Morning routes");
+        input.setDeliveryIds(Set.of(77L));
+
+        when(fleetManagement.getVehiclePlanningData(Set.of())).thenReturn(List.of());
+        when(deliveryManagement.getDeliveryPlanningData(Set.of(77L))).thenReturn(List.of());
+
+        assertThrows(ResourceNotFoundException.class, () -> scenarioService.fromDto(input));
+        verify(deliveryManagement).getDeliveryPlanningData(Set.of(77L));
+    }
 }
