@@ -1,6 +1,8 @@
 
 package org.example.optimizationworker.service;
 
+import io.micrometer.core.annotation.Counted;
+import io.micrometer.core.annotation.Timed;
 import org.example.optimizationworker.client.DistanceResponse;
 import org.example.optimizationworker.client.DistanceServiceClient;
 import org.example.optimizationworker.messaging.OptimizationRequestEvent;
@@ -21,10 +23,17 @@ public class VrpSolver {
         this.distanceServiceClient = distanceServiceClient;
     }
 
+    @Counted(
+            value = "optimization.algorithm.invocations",
+            description = "Number of optimization algorithm invocations"
+    )
+    @Timed(
+            value = "optimization.algorithm.execution",
+            description = "Time spent executing the optimization algorithm"
+    )
     public OptimizationResultEvent solve(
             OptimizationRequestEvent request
     ) {
-
         if (request.jobId() == null
                 || request.depot() == null
                 || request.vehicles() == null
