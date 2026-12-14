@@ -5,6 +5,8 @@ import org.example.vehicle_routing_optimization_system.deliveries.api.CreateDeli
 import org.example.vehicle_routing_optimization_system.deliveries.api.DeliveryPlanningData;
 import org.example.vehicle_routing_optimization_system.deliveries.internal.RemoteServiceUnavailableException;
 import org.example.vehicle_routing_optimization_system.deliveries.internal.web.dto.DeliveryDTO;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpServerErrorException;
@@ -18,6 +20,8 @@ import java.util.stream.Collectors;
 
 @Component
 public class DeliveryServiceClient {
+
+    private static final Logger logger = LoggerFactory.getLogger(DeliveryServiceClient.class);
 
     private final RestClient restClient;
 
@@ -149,6 +153,7 @@ public class DeliveryServiceClient {
     }
 
     private RemoteServiceUnavailableException newUnavailableException(Throwable cause) {
+        logger.error("DeliveryService request failed after retries", cause);
         return new RemoteServiceUnavailableException(
                 "DeliveryService is unavailable after retries.",
                 cause);

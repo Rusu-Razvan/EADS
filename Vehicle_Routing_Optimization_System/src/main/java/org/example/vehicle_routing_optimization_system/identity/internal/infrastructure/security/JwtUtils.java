@@ -2,6 +2,8 @@ package org.example.vehicle_routing_optimization_system.identity.internal.infras
 
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.annotation.Value;
@@ -12,6 +14,8 @@ import java.util.Date;
 
 @Component
 public class JwtUtils {
+    private static final Logger logger = LoggerFactory.getLogger(JwtUtils.class);
+
     // Cheia secretă trebuie să aibă minimum 256 de biți (32 de caractere) pentru algoritmul HS256
     private final String jwtSecret;
     private final long jwtExpirationMs;
@@ -69,7 +73,7 @@ public class JwtUtils {
                     .parseSignedClaims(authToken);
             return true;
         } catch (JwtException e) {
-            System.err.println("JWT invalid: " + e.getMessage());
+            logger.debug("JWT validation failed: {}", e.getMessage());
         }
         return false;
     }

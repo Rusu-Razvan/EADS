@@ -11,6 +11,8 @@ import org.example.vehicle_routing_optimization_system.customers.internal.infras
 import org.example.vehicle_routing_optimization_system.customers.internal.web.dto.CoordinatesDTO;
 import org.example.vehicle_routing_optimization_system.persons.api.PersonDto;
 import org.example.vehicle_routing_optimization_system.persons.api.PersonManagement;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +26,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class CustomerService implements CustomerManagement {
+
+    private static final Logger logger = LoggerFactory.getLogger(CustomerService.class);
 
     private final CustomerRepository customerRepository;
     private final PersonManagement personManagement;
@@ -69,7 +73,9 @@ public class CustomerService implements CustomerManagement {
     public CustomerDTO createCustomer(CustomerDTO dto) {
         CustomerProfile profile = createProfile(dto.getName(), dto.getEmail(), dto.getPhone(),
                 dto.getAddress(), dto.getCoordinates().getX(), dto.getCoordinates().getY());
-        return convertToDTO(getRequiredCustomer(profile.id()));
+        CustomerDTO created = convertToDTO(getRequiredCustomer(profile.id()));
+        logger.info("Created customer {}", created.getId());
+        return created;
     }
 
     @Transactional
@@ -82,6 +88,7 @@ public class CustomerService implements CustomerManagement {
                 new Coordinates(dto.getCoordinates().getX(), dto.getCoordinates().getY()));
 
         Customer updatedCustomer = customerRepository.save(existingCustomer);
+        logger.info("Updated customer {}", id);
         return convertToDTO(updatedCustomer);
     }
 
@@ -90,6 +97,7 @@ public class CustomerService implements CustomerManagement {
             throw new ResourceNotFoundException("Clientul cu ID-ul " + id + " nu a fost găsit pentru ștergere.");
         }
         customerRepository.deleteById(id);
+        logger.info("Deleted customer {}", id);
     }
 
     private CustomerDTO convertToDTO(Customer customer) {

@@ -4,6 +4,8 @@ import org.example.vehicle_routing_optimization_system.deliveries.api.CreateDeli
 import org.example.vehicle_routing_optimization_system.deliveries.api.DeliveryCreated;
 import org.example.vehicle_routing_optimization_system.deliveries.internal.infrastructure.client.DeliveryServiceClient;
 import org.example.vehicle_routing_optimization_system.deliveries.internal.web.dto.DeliveryDTO;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
@@ -12,6 +14,8 @@ import java.util.Objects;
 
 @Service
 public class DeliveryCreationService {
+
+    private static final Logger logger = LoggerFactory.getLogger(DeliveryCreationService.class);
 
     private final DeliveryServiceClient deliveryServiceClient;
     private final ApplicationEventPublisher eventPublisher;
@@ -37,6 +41,7 @@ public class DeliveryCreationService {
                 created.getCustomerId(),
                 created.getQuantity(),
                 Instant.now()));
+        logger.info("Created delivery {} through DeliveryService", deliveryId);
         return created;
     }
 }

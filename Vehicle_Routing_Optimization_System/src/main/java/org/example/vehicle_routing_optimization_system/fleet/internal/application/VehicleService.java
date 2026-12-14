@@ -7,6 +7,8 @@ import org.example.vehicle_routing_optimization_system.fleet.internal.domain.mod
 import org.example.vehicle_routing_optimization_system.fleet.internal.infrastructure.persistence.DepotRepository;
 import org.example.vehicle_routing_optimization_system.exception.ResourceNotFoundException;
 import org.example.vehicle_routing_optimization_system.fleet.internal.infrastructure.persistence.VehicleRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,6 +18,8 @@ import java.util.Optional;
 
 @Service
 public class VehicleService implements FleetManagement {
+
+    private static final Logger logger = LoggerFactory.getLogger(VehicleService.class);
 
     private final VehicleRepository vehicleRepository;
     private final DepotRepository depotRepository;
@@ -34,12 +38,15 @@ public class VehicleService implements FleetManagement {
     }
 
     public Vehicle saveVehicle(Vehicle vehicle) {
-        return vehicleRepository.save(vehicle);
+        Vehicle saved = vehicleRepository.save(vehicle);
+        logger.info("Saved vehicle {}", saved.getId());
+        return saved;
     }
 
     public void deleteVehicle(Long id) {
         if (!vehicleRepository.existsById(id)) throw new ResourceNotFoundException("Vehiculul nu a fost găsit.");
         vehicleRepository.deleteById(id);
+        logger.info("Deleted vehicle {}", id);
     }
 
     public Vehicle getRequired(Long id) {

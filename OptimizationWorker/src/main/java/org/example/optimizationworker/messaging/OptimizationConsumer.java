@@ -3,11 +3,15 @@ package org.example.optimizationworker.messaging;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.example.optimizationworker.config.KafkaTopicConfig;
 import org.example.optimizationworker.service.VrpSolver;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
 @Component
 public class OptimizationConsumer {
+
+    private static final Logger logger = LoggerFactory.getLogger(OptimizationConsumer.class);
 
     private final ObjectMapper objectMapper;
     private final VrpSolver solver;
@@ -28,27 +32,30 @@ public class OptimizationConsumer {
             groupId = "optimization-worker-group"
     )
     public void consume(String message) throws Exception {
+        try {
+            OptimizationRequestEvent request =
+                    objectMapper.readValue(
+                            message,
+                            OptimizationRequestEvent.class
+                    );
+            logger.info("Received optimization request for job {}", request.jobId());
 
-        OptimizationRequestEvent request =
-                objectMapper.readValue(
-                        message,
-                        OptimizationRequestEvent.class
-                );
+            producer.sendAcknowledgment(
+                    new OptimizationAcknowledgmentEvent(
+                            request.jobId(),
+                            "PROCESSING",
+                            "Optimization request received"
+                    )
+            );
 
-        //Acknowledge that the request was received.
-        producer.sendAcknowledgment(
-                new OptimizationAcknowledgmentEvent(
-                        request.jobId(),
-                        "PROCESSING",
-                        "Optimization request received"
-                )
-        );
-
-        //Solve the VRP.
-        OptimizationResultEvent result = solver.solve(request);
-
-        //Publish the solution.
-        producer.sendResult(result);
+            OptimizationResultEvent result = solver.solve(request);
+            producer.sendResult(result);
+            logger.info("Completed optimization job {} with status {}",
+                    request.jobId(), result.status());
+        } catch (Exception exception) {
+            logger.warn("Failed to process optimization request from Kafka", exception);
+            throw exception;
+        }
     }
 
     @KafkaListener(
@@ -63,6 +70,7 @@ public class OptimizationConsumer {
                             OptimizationRequestEvent.class
                     );
 
+            logger.warn("Handling dead-lettered optimization request for job {}", request.jobId());
             producer.sendResult(
                     new OptimizationResultEvent(
                             request.jobId(),
@@ -74,7 +82,7 @@ public class OptimizationConsumer {
                     )
             );
         } catch (com.fasterxml.jackson.core.JsonProcessingException exception) {
-            System.err.println("Invalid message received in DLQ: " + exception.getOriginalMessage());
+            logger.error("Invalid message received in the optimization dead-letter topic", exception);
         }
     }
 }

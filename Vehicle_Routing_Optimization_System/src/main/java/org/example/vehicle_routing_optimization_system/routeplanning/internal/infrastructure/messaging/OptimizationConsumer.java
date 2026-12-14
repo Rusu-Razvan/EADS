@@ -33,13 +33,19 @@ public class OptimizationConsumer {
             groupId = "vros-api-group"
     )
     public void consumeAcknowledgment(String message) throws Exception {
-        OptimizationAcknowledgmentEvent event =
-                objectMapper.readValue(
-                        message,
-                        OptimizationAcknowledgmentEvent.class
-                );
-
-        optimizationService.updateAcknowledgment(event);
+        try {
+            OptimizationAcknowledgmentEvent event =
+                    objectMapper.readValue(
+                            message,
+                            OptimizationAcknowledgmentEvent.class
+                    );
+            optimizationService.updateAcknowledgment(event);
+            logger.info("Processed optimization acknowledgment for job {} with status {}",
+                    event.jobId(), event.status());
+        } catch (Exception exception) {
+            logger.warn("Failed to process optimization acknowledgment message", exception);
+            throw exception;
+        }
     }
 
     @KafkaListener(
@@ -47,13 +53,19 @@ public class OptimizationConsumer {
             groupId = "vros-api-group"
     )
     public void consumeResult(String message) throws Exception {
-        OptimizationResultEvent event =
-                objectMapper.readValue(
-                        message,
-                        OptimizationResultEvent.class
-                );
-
-        optimizationService.updateResult(event);
+        try {
+            OptimizationResultEvent event =
+                    objectMapper.readValue(
+                            message,
+                            OptimizationResultEvent.class
+                    );
+            optimizationService.updateResult(event);
+            logger.info("Processed optimization result for job {} with status {}",
+                    event.jobId(), event.status());
+        } catch (Exception exception) {
+            logger.warn("Failed to process optimization result message", exception);
+            throw exception;
+        }
     }
 
     @KafkaListener(

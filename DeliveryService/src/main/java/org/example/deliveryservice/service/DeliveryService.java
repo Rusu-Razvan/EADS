@@ -5,6 +5,8 @@ import org.example.deliveryservice.dto.DeliveryPlanningData;
 import org.example.deliveryservice.dto.DeliveryResponse;
 import org.example.deliveryservice.entity.Delivery;
 import org.example.deliveryservice.repository.DeliveryRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,6 +15,8 @@ import java.util.List;
 
 @Service
 public class DeliveryService {
+
+    private static final Logger logger = LoggerFactory.getLogger(DeliveryService.class);
 
     private final DeliveryRepository deliveryRepository;
 
@@ -37,7 +41,9 @@ public class DeliveryService {
                 request.notes(),
                 request.timestamp(),
                 request.customerId());
-        return toResponse(deliveryRepository.save(delivery));
+        DeliveryResponse response = toResponse(deliveryRepository.save(delivery));
+        logger.info("Created delivery {}", response.id());
+        return response;
     }
 
     @Transactional(readOnly = true)
@@ -52,7 +58,9 @@ public class DeliveryService {
         delivery.setQuantity(request.quantity());
         delivery.setNotes(request.notes());
         delivery.setTimestamp(request.timestamp());
-        return toResponse(deliveryRepository.save(delivery));
+        DeliveryResponse response = toResponse(deliveryRepository.save(delivery));
+        logger.info("Updated delivery {}", id);
+        return response;
     }
 
     @Transactional(readOnly = true)
@@ -68,11 +76,15 @@ public class DeliveryService {
     @Transactional
     public void deleteDelivery(Long id) {
         deliveryRepository.delete(findRequired(id));
+        logger.info("Deleted delivery {}", id);
     }
 
     private Delivery findRequired(Long id) {
         return deliveryRepository.findById(id)
-                .orElseThrow(() -> new DeliveryNotFoundException(id));
+                .orElseThrow(() -> {
+                    logger.warn("Delivery {} was not found", id);
+                    return new DeliveryNotFoundException(id);
+                });
     }
 
     private DeliveryResponse toResponse(Delivery delivery) {

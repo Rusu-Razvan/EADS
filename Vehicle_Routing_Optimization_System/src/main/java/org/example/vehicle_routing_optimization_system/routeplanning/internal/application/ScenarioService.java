@@ -6,6 +6,8 @@ import org.example.vehicle_routing_optimization_system.routeplanning.internal.we
 import org.example.vehicle_routing_optimization_system.fleet.api.FleetManagement;
 import org.example.vehicle_routing_optimization_system.deliveries.api.DeliveryManagement;
 import org.example.vehicle_routing_optimization_system.routeplanning.internal.infrastructure.persistence.ScenarioRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
@@ -14,6 +16,8 @@ import java.util.Set;
 
 @Service
 public class ScenarioService {
+
+    private static final Logger logger = LoggerFactory.getLogger(ScenarioService.class);
 
     private final ScenarioRepository scenarioRepository;
     private final FleetManagement fleetManagement;
@@ -37,6 +41,7 @@ public class ScenarioService {
 
     public void saveScenario(Scenario scenario) {
         scenarioRepository.save(scenario);
+        logger.info("Saved scenario {}", scenario.getId());
     }
 
     public ScenarioDTO toDto(Scenario scenario) {
@@ -73,5 +78,6 @@ public class ScenarioService {
             throw new ResourceNotFoundException("Scenariul cu ID-ul " + id + " nu a fost găsit pentru ștergere.");
         }
         scenarioRepository.deleteById(id);
+        logger.info("Deleted scenario {}", id);
     }
 }

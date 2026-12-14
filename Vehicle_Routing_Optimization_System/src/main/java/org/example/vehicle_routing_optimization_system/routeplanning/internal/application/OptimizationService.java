@@ -16,6 +16,8 @@ import org.example.vehicle_routing_optimization_system.routeplanning.internal.do
 import org.example.vehicle_routing_optimization_system.routeplanning.internal.infrastructure.persistence.OptimizationJobRepository;
 import org.example.vehicle_routing_optimization_system.routeplanning.internal.domain.model.Scenario;
 import org.example.vehicle_routing_optimization_system.routeplanning.internal.infrastructure.persistence.ScenarioRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +27,8 @@ import java.util.Map;
 
 @Service
 public class OptimizationService {
+
+    private static final Logger logger = LoggerFactory.getLogger(OptimizationService.class);
 
     private final ScenarioRepository scenarioRepository;
     private final OptimizationJobRepository jobRepository;
@@ -130,6 +134,7 @@ public class OptimizationService {
 
         // Publish after the job is saved.
         producer.sendOptimizationRequest(event);
+        logger.info("Optimization job {} submitted for scenario {}", job.getId(), scenarioId);
 
         return job;
     }
@@ -160,6 +165,7 @@ public class OptimizationService {
         OptimizationJob job = getJob(event.jobId());
         job.setStatus(event.status());
         jobRepository.save(job);
+        logger.info("Optimization job {} acknowledged with status {}", event.jobId(), event.status());
     }
 
     @Transactional
@@ -181,5 +187,10 @@ public class OptimizationService {
         }
 
         jobRepository.save(job);
+        if ("FAILED".equals(event.status())) {
+            logger.warn("Optimization job {} failed", event.jobId());
+        } else {
+            logger.info("Optimization job {} updated with status {}", event.jobId(), event.status());
+        }
     }
 }
