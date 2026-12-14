@@ -16,10 +16,13 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.core.env.Environment;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -28,13 +31,26 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(properties = {
         "spring.sql.init.mode=always",
-        "spring.datasource.url=jdbc:h2:mem:vros-seed-test;DB_CLOSE_DELAY=-1"
+        "spring.datasource.url=jdbc:h2:mem:vros-seed-test;DB_CLOSE_DELAY=-1",
+        "management.health.kafka.enabled=false",
+        "spring.kafka.admin.auto-create=false",
+        "spring.kafka.listener.auto-startup=false"
 })
 @ActiveProfiles("dev")
+@AutoConfigureMockMvc
 class VehicleRoutingOptimizationSystemApplicationTests {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private Environment environment;
 
     @Autowired
     private AuthService authService;
@@ -65,6 +81,20 @@ class VehicleRoutingOptimizationSystemApplicationTests {
 
     @Test
     void contextLoads() {
+    }
+
+    @Test
+    void actuatorExposesHealthAndMetrics() throws Exception {
+        assertEquals("health,metrics", environment.getProperty("management.endpoints.web.exposure.include"));
+
+        mockMvc.perform(get("/actuator/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"));
+
+        mockMvc.perform(get("/actuator/metrics"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.names").isArray())
+                .andExpect(jsonPath("$.names").isNotEmpty());
     }
 
     @Test

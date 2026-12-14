@@ -45,6 +45,18 @@ class DeliveryServiceApiTests {
     }
 
     @Test
+    void actuatorExposesHealthAndMetrics() throws Exception {
+        mockMvc.perform(get("/actuator/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"));
+
+        mockMvc.perform(get("/actuator/metrics"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.names").isArray())
+                .andExpect(jsonPath("$.names").isNotEmpty());
+    }
+
+    @Test
     void createsDeliveryAndPersistsIt() throws Exception {
         mockMvc.perform(post("/api/deliveries")
                         .contentType(MediaType.APPLICATION_JSON)
